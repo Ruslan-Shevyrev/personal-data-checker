@@ -1,3 +1,5 @@
 .env
+/config
+/config.py
 .venv/
 __pycache__/

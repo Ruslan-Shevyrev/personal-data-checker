@@ -4,31 +4,21 @@ Python-программа читает выбранную колонку из `A
 
 ## Запуск в PowerShell
 
-Установите Python 3.10+ и запустите Ollama. В [settings.py](settings.py) задайте `COLUMN_ID`. Там же можно изменить модель и адрес Ollama.
+Установите Python 3.10+ и запустите Ollama. Переименуйте [config-example.py](config-example.py) в `config.py` и заполните `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN` и `COLUMN_ID`. Укажите `COLUMN_ID` целым числом. Файл `config.py` исключён из Git.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ollama pull qwen2.5:7b
 
-$env:ORACLE_USER = 'your_user'
-$env:ORACLE_PASSWORD = Read-Host -MaskInput 'Пароль Oracle'
-$env:ORACLE_DSN = 'db-host:1521/service_name'
-
 .\.venv\Scripts\python.exe main.py
 ```
 
-По умолчанию LangChain обращается к локальному OpenAI-совместимому API Ollama по адресу `http://127.0.0.1:11434/v1`. Локальному серверу токен не нужен. Если ваш сервер требует токен, задайте его адрес, имя модели и токен перед запуском:
-
-```powershell
-$env:OLLAMA_URL = 'https://your-server.example/v1'
-$env:OLLAMA_MODEL = 'qwen2.5:7b'
-$env:OLLAMA_API_KEY = Read-Host -MaskInput 'Токен Ollama'
-```
+Шаблон читает параметры Oracle и Ollama из одноимённых переменных окружения. Для Ollama заданы локальный адрес `http://127.0.0.1:11434/v1` и модель `qwen2.5:7b` по умолчанию. Если сервер требует токен, задайте `OLLAMA_API_KEY`.
 
 Сервер должен поддерживать `response_format` типа `json_schema` в Chat Completions.
 
-Если ответ модели не проходит проверку, программа повторяет запрос до двух раз и перед каждой попыткой заново читает справочник `CHECKS`. Число повторов можно изменить через `OLLAMA_FORMAT_RETRIES` в [settings.py](settings.py). Значение `0` отключает повторы формата.
+Если ответ модели не проходит проверку, программа повторяет запрос до двух раз и перед каждой попыткой заново читает справочник `CHECKS`. Число повторов задаётся через `OLLAMA_FORMAT_RETRIES`. Значение `0` отключает повторы формата.
 
 В stdout выводится один объект JSON. Например, если справочник содержит тип ФИО с идентификатором 12:
 

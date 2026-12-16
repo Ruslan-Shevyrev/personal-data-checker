@@ -18,7 +18,8 @@ SYSTEM_PROMPT = """Классифицируй колонку Oracle по её м
 с сокращениями и в разном порядке. Учитывай контекст и формат значений вместе.
 Для положительного CLASS_CHECK дай краткое объяснение по-русски, до 100 токенов.
 Описывай признаки в общем виде, без цитирования исходных значений.
-Для CLASS_CHECK = 0 верни пустую строку в description."""
+Для CLASS_CHECK = 0 верни пустую строку в description.
+Адреса магазинов - не персональные данные. Для них CLASS_CHECK = 0."""
 
 
 class Classification(BaseModel):
@@ -58,14 +59,14 @@ def read_checks(connection):
         ]
 
 
-def classify(connection, model, column):
+def classify(connection, model, column, format_retries=settings.DEFAULT_FORMAT_RETRIES):
     correction = ""
-    for attempt in range(settings.OLLAMA_FORMAT_RETRIES + 1):
+    for attempt in range(format_retries + 1):
         content, allowed_ids = request_classification(connection, model, column, correction)
         try:
             return validate_classification(content, allowed_ids)
         except ValueError as exc:
-            if attempt == settings.OLLAMA_FORMAT_RETRIES:
+            if attempt == format_retries:
                 raise
             correction = f"Предыдущий ответ отклонён. {exc} Исправь ответ по JSON-схеме."
 
@@ -105,26 +106,23 @@ def validate_classification(content, allowed_ids):
 
 
 def main():
-    if not settings.ORACLE_USER or not settings.ORACLE_PASSWORD:
-        print("Задайте ORACLE_USER и ORACLE_PASSWORD.", file=sys.stderr)
-        return 1
-
     try:
+        config = settings.load_settings()
         model = ChatOpenAI(
-            model=settings.OLLAMA_MODEL,
-            base_url=settings.OLLAMA_URL,
-            api_key=settings.OLLAMA_API_KEY,
+            model=config.ollama_model,
+            base_url=config.ollama_url,
+            api_key=config.ollama_api_key,
             temperature=0,
             max_tokens=150,
             use_responses_api=False,
         )
         with oracledb.connect(
-            user=settings.ORACLE_USER,
-            password=settings.ORACLE_PASSWORD,
-            dsn=settings.ORACLE_DSN,
+            user=config.oracle_user,
+            password=config.oracle_password,
+            dsn=config.oracle_dsn,
         ) as connection:
-            column = read_column(connection, settings.COLUMN_ID)
-            result = classify(connection, model, column)
+            column = read_column(connection, config.column_id)
+            result = classify(connection, model, column, config.ollama_format_retries)
     except (oracledb.Error, ValueError) as exc:
         print(f"Ошибка: {exc}", file=sys.stderr)
         return 1
