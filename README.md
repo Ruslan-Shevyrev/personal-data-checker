@@ -4,7 +4,7 @@ Python-программа читает выбранную колонку из `A
 
 ## Запуск в PowerShell
 
-Установите Python 3.10+ и запустите Ollama. Переименуйте [config-example.py](config-example.py) в `config.py` и заполните `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN` и `COLUMN_ID`. Укажите `COLUMN_ID` целым числом. Файл `config.py` исключён из Git.
+Установите Python 3.10+ и запустите Ollama. Переименуйте [config-example.py](config-example.py) в `config.py` и заполните `ORACLE_USER`, `ORACLE_PASSWORD`, `ORACLE_DSN` и `COLUMN_ID`. Укажите `COLUMN_ID` целым числом.
 
 ```powershell
 python -m venv .venv
@@ -34,3 +34,8 @@ ollama pull qwen2.5:7b
 
 Ошибки выводятся в stderr, процесс завершается с кодом 1. Модель получает все связанные значения `VAL` одним запросом. Для больших колонок проверьте, что JSON помещается в контекст модели на сервере. Просьба уложить объяснение в 100 токенов передаётся модели в промпте.
 
+## Author
+
+<a href="https://github.com/Ruslan-Shevyrev">
+	<img src="https://github.com/Ruslan-Shevyrev/ruslan-shevyrev/blob/main/logo/ruslan-shevyrev-logo-signature-transparent.svg" width="260" alt="Ruslan Shevyrev on GitHub">
+</a>
